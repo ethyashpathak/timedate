@@ -57,7 +57,7 @@ export function DateTimeRangePicker({
   const [showCalendar, setShowCalendar] = useState(false);
   const [selectingStart, setSelectingStart] = useState(true);
 
-  const calendarRef = useRef<HTMLDivElement>(null);
+  const calendarRef = useRef<HTMLDivElement | null>(null);
 
   useOutsideClick(calendarRef as React.RefObject<HTMLElement>, () =>
     setShowCalendar(false)
@@ -94,9 +94,10 @@ export function DateTimeRangePicker({
 
   const handleApply = () => {
     const range = computeRange();
-    if (range && onChange) {
-      onChange(range);
-    }
+    if (!range) return;
+
+    onChange?.(range);
+    setShowCalendar(false);
   };
 
   const handleDateSelect = (date: string, isStart: boolean) => {
@@ -116,149 +117,142 @@ export function DateTimeRangePicker({
     setShowCalendar(false);
   };
 
- return (
-  <div className="w-full h-full p-10">
-    <div className="w-full h-full space-y-10">
-
-      <div>
-        <h2 className="text-4xl font-extrabold text-slate-900 tracking-tight">
-          Date & Time Range Picker
+  return (
+    <div className="space-y-8">
+      <div className="space-y-3">
+        <h2 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600">
+          Date & Time Range
         </h2>
-        <p className="text-slate-500 mt-2 text-base">
-          Choose a timezone and select a start/end range.
+        <p className="text-lg text-slate-600 font-medium">
+          Configure your timeline with precision
         </p>
       </div>
 
-      <div className="space-y-2">
-        <h3 className="text-xs font-bold text-slate-600 uppercase tracking-widest">
-          Timezone
-        </h3>
-
-        <div className="p-5 rounded-2xl border border-slate-200 bg-slate-50 shadow-sm">
-          <TimeZoneSelect
-            value={localTimeZone}
-            onChange={setLocalTimeZone}
-            disabled={disabled}
-          />
+      <div className="p-8 rounded-3xl bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 border-2 border-indigo-100 shadow-lg">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="w-2 h-2 rounded-full bg-indigo-500"></div>
+          <span className="text-sm font-bold text-indigo-900 uppercase tracking-wider">
+            Timezone Configuration
+          </span>
         </div>
+
+        <TimeZoneSelect
+          value={localTimeZone}
+          onChange={setLocalTimeZone}
+          disabled={disabled}
+        />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-        <div className="p-7 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white shadow-md hover:shadow-lg transition">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-2xl font-bold text-slate-900">
-              Start Date & Time
-            </h3>
-            <span className="text-xs font-bold px-4 py-1.5 rounded-full bg-blue-100 text-blue-700">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="p-8 rounded-3xl bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-200 shadow-xl hover:shadow-2xl transition-all duration-300">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="px-4 py-2 rounded-xl bg-blue-500 text-white font-black text-sm shadow-md">
               START
-            </span>
+            </div>
+            <div className="h-1 flex-1 bg-gradient-to-r from-blue-500 to-transparent rounded-full"></div>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             <DateField
-              label="Start Date"
               value={startDate}
               onChange={setStartDate}
               disabled={disabled}
+              label="Date"
             />
 
             <TimeField
-              label="Start Time"
               value={startTime}
               onChange={setStartTime}
               disabled={disabled}
+              label="Time"
             />
-
-            <button
-              onClick={() => handleOpenCalendar(true)}
-              disabled={disabled}
-              className="w-full px-5 py-3 rounded-2xl bg-blue-50 text-blue-700 font-bold hover:bg-blue-100 transition disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
-            >
-              Select Start Date from Calendar →
-            </button>
           </div>
+
+          <button
+            onClick={() => handleOpenCalendar(true)}
+            disabled={disabled}
+            className="w-full mt-6 px-6 py-4 rounded-2xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-bold text-lg shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+          >
+            📅 Open Calendar
+          </button>
         </div>
 
-        <div className="p-7 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white shadow-md hover:shadow-lg transition">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-2xl font-bold text-slate-900">
-              End Date & Time
-            </h3>
-            <span className="text-xs font-bold px-4 py-1.5 rounded-full bg-purple-100 text-purple-700">
+        <div className="p-8 rounded-3xl bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-200 shadow-xl hover:shadow-2xl transition-all duration-300">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="px-4 py-2 rounded-xl bg-purple-500 text-white font-black text-sm shadow-md">
               END
-            </span>
+            </div>
+            <div className="h-1 flex-1 bg-gradient-to-r from-purple-500 to-transparent rounded-full"></div>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             <DateField
-              label="End Date"
               value={endDate}
               onChange={setEndDate}
               disabled={disabled}
+              label="Date"
             />
 
             <TimeField
-              label="End Time"
               value={endTime}
               onChange={setEndTime}
               disabled={disabled}
+              label="Time"
             />
-
-            <button
-              onClick={() => handleOpenCalendar(false)}
-              disabled={disabled}
-              className="w-full px-5 py-3 rounded-2xl bg-purple-50 text-purple-700 font-bold hover:bg-purple-100 transition disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
-            >
-              Select End Date from Calendar →
-            </button>
           </div>
+
+          <button
+            onClick={() => handleOpenCalendar(false)}
+            disabled={disabled}
+            className="w-full mt-6 px-6 py-4 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold text-lg shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+          >
+            📅 Open Calendar
+          </button>
         </div>
       </div>
 
       {showCalendar && (
-        <div
-          ref={calendarRef}
-          className="p-8 rounded-2xl border border-slate-200 bg-white shadow-lg animate-fadeIn"
-        >
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="text-sm font-bold text-slate-700 uppercase tracking-widest">
-              Calendar Selection
-            </h3>
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-6">
+          <div
+            ref={calendarRef}
+            className="bg-white rounded-3xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-auto"
+          >
+            <div className="sticky top-0 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white p-8 rounded-t-3xl">
+              <h3 className="text-3xl font-black mb-2">Calendar Selection</h3>
+              <p className="text-lg font-semibold opacity-90">
+                {selectingStart
+                  ? "📍 Selecting Start Date"
+                  : "📍 Selecting End Date"}
+              </p>
+            </div>
 
-            <span className="text-xs font-bold px-4 py-2 rounded-full bg-slate-100 text-slate-700">
-              {selectingStart ? "Selecting Start Date" : "Selecting End Date"}
-            </span>
+            <div className="p-8">
+              <RangeCalendar
+                startDate={startDate}
+                endDate={endDate}
+                onDateSelect={handleDateSelect}
+                selectingStart={selectingStart}
+              />
+            </div>
+
+            <div className="sticky bottom-0 bg-white border-t border-slate-200 p-8 flex gap-4">
+              <button
+                onClick={handleApply}
+                className="flex-1 px-8 py-4 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold text-lg shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all"
+              >
+                ✓ Apply
+              </button>
+
+              <button
+                onClick={handleCancel}
+                className="flex-1 px-8 py-4 rounded-2xl bg-gradient-to-r from-slate-500 to-slate-600 text-white font-bold text-lg shadow-lg  hover:scale-105 active:scale-95 transition-all"
+              >
+                ✕ Cancel
+              </button>
+            </div>
           </div>
-
-          <RangeCalendar
-            startDate={startDate}
-            endDate={endDate}
-            onDateSelect={handleDateSelect}
-            selectingStart={selectingStart}
-          />
         </div>
       )}
-
-      <div className="flex flex-col sm:flex-row gap-5 pt-6 border-t border-slate-200">
-        <button
-          onClick={handleApply}
-          disabled={disabled}
-          className="flex-1 px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 text-white text-xl font-extrabold shadow-lg hover:from-blue-700 hover:to-blue-800 active:scale-[0.98] transition disabled:from-gray-300 disabled:to-gray-300 disabled:cursor-not-allowed"
-        >
-          Apply
-        </button>
-
-        <button
-          onClick={handleCancel}
-          disabled={disabled}
-          className="flex-1 px-8 py-4 rounded-2xl bg-slate-100 text-slate-700 text-xl font-extrabold border border-slate-200 hover:bg-slate-200 active:scale-[0.98] transition disabled:bg-gray-100 disabled:cursor-not-allowed"
-        >
-          Cancel
-        </button>
-      </div>
     </div>
-  </div>
-);
-
-
+  );
 }
